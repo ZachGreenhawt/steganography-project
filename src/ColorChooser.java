@@ -1,8 +1,6 @@
- 
-
+import java.awt.Color;
 import javax.swing.JColorChooser;
 import javax.swing.JFrame;
-import java.awt.Color;
 
 /**
  * A class to make working with a color chooser easier for students. It uses a

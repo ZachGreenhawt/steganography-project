@@ -1,7 +1,7 @@
 public class DetectSteganography {
     public static void main(String[] args) {
-        Picture msg = new Picture("flower1.jpg");
-        Picture srcImg = new Picture("femaleLionAndHall.jpg");
+        Picture msg = new Picture("resources/flower1.jpg");
+        Picture srcImg = new Picture("resources/femaleLionAndHall.jpg");
 
         // First, hide the img
         Picture hidden = Steganography.hidePicture(srcImg, msg, 20,100);

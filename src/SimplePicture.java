@@ -1,9 +1,8 @@
-import javax.imageio.ImageIO;
-import java.awt.image.BufferedImage;
-import javax.swing.ImageIcon;
 import java.awt.*;
-import java.io.*;
 import java.awt.geom.*;
+import java.awt.image.BufferedImage;
+import java.io.*;
+import javax.imageio.ImageIO;
 
 /**
  * A class that represents a simple picture.  A simple picture may have
