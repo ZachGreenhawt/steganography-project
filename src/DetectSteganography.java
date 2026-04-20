@@ -38,58 +38,64 @@ public class DetectSteganography {
      */
 
     public static int[][] countLowBits(Picture source){
-        // Create the array that is returned:
-        /**       |     C0 (0)     |     C1 (1)     |     C2 (2)     |     C3 (3)     |
-         * R0 (R) | Low bit values | Low bit values | Low bit values | Low bit values |
-         * R1 (G) | Low bit values | Low bit values | Low bit values | Low bit values |
-         * R2 (B) | Low bit values | Low bit values | Low bit values | Low bit values |
-         */
-
         int[][] counts = new int[3][4];
 
         // Traverse the image and count the lowest 2-bit value (0-3) for each RGB channel
         Pixel[][] pixels = source.getPixels2D();
 
-        // Call the recursion method
-        countLowRecurse(pixels, 0, 0, counts);
+        for (int r = 0; r < pixels.length; r++) {
+            for (int c = 0; c < pixels[r].length; c++) {
+                Pixel p = pixels[r][c];
+                counts[0][p.getRed() % 4]++;
+                counts[1][p.getGreen() % 4]++;
+                counts[2][p.getBlue() % 4]++;
+            }
+        }
+
         return counts;
     }
     
-    /** 
-     * Recursively traverses a 2D array of pixels and counts how many times 
-     * each possible 2-bit value (0–3) appears in the red, green, and blue channels.
-     * This method processes one pixel at a time and then calls itself to move
-     * to the next pixel, simulating a nested loop over rows and columns.
-     * The traversal proceeds left-to-right across each row, then moves
-     * to the next row when the end of a row is reached.
-     * @param pixels the 2D array of Pixel objects representing the image
-     * @param r the current row index being processed
-     * @param c the current column index being processed
-     * @param counts a 3x4 array storing frequency counts of low 2-bit values:
-     *               row 0 = red channel, row 1 = green, row 2 = blue;
-     *               columns 0–3 correspond to bit values 0–3
-     */
+    // Recursive reference version kept below for practice. It is logically correct,
+    // but on large images it can cause a StackOverflowError because it makes one
+    // recursive call per pixel.
+
+    // /** 
+    //  * Recursively traverses a 2D array of pixels and counts how many times 
+    //  * each possible 2-bit value (0–3) appears in the red, green, and blue channels.
+    //  * This method processes one pixel at a time and then calls itself to move
+    //  * to the next pixel, simulating a nested loop over rows and columns.
+    //  * The traversal proceeds left-to-right across each row, then moves
+    //  * to the next row when the end of a row is reached.
+    //  * @param pixels the 2D array of Pixel objects representing the image
+    //  * @param r the current row index being processed
+    //  * @param c the current column index being processed
+    //  * @param counts a 3x4 array storing frequency counts of low 2-bit values:
+    //  *               row 0 = red channel, row 1 = green, row 2 = blue;
+    //  *               columns 0–3 correspond to bit values 0–3
+    //  */
  
-    public static void countLowRecurse(Pixel[][] pixels, int r, int c, int[][] counts){
-        if (r == pixels.length) return; // Prevent infinite recusion
+    // public static void countLowRecurse(Pixel[][] pixels, int r, int c, int[][] counts){
+    //     // Prevent infinite recusion
+    //     if (r >= pixels.length) return;
+    //     if (c >= pixels[0].length){
+    //         countLowRecurse(pixels, r + 1, 0, counts); 
+    //         return; 
+    //     }
 
-        // Process current pixel
-        Pixel p = pixels[r][c];
-        counts[0][p.getRed() % 4]++;
-        counts[1][p.getGreen() % 4]++;
-        counts[2][p.getBlue() % 4]++;
-
-        if (c == pixels[0].length - 1) countLowRecurse(pixels, r + 1, 0, counts); // If at end of row, go to next row, first column
-        else countLowRecurse(pixels, r, c + 1, counts); // Otherwise, go to the next column
-
-    }
+    //     // Process current pixel
+    //     Pixel p = pixels[r][c];
+    //     counts[0][p.getRed() % 4]++;
+    //     counts[1][p.getGreen() % 4]++;
+    //     counts[2][p.getBlue() % 4]++;
+    //     countLowRecurse(pixels, r, c + 1, counts);
+    // }
 
     /**
      * Computes how uneven the low 2 bit distribution is across all RGB channels.
      * A lower score means the distribution is closer to even, and a higher score
      * means the low bits are less evenly distributed.
      *
-     * @param counts a 3 by 4 array of low but requencies for the RGB channels
+     * @param counts a 3 by 4 array of low bit frequencies for the RGB channels
      * @param source the image the counts came from
      * @return a normalized unevenness score based on the average difference
      *         between the expected and actual bucket counts.
@@ -135,8 +141,8 @@ public class DetectSteganography {
         // Then, we normalize
         double normalizedUnevenness = unevenness / maxUnevenness;
 
-        /* We use if state ments to enture that the uneveness 
-        stays within 0.0 and 1.0 to ensure valid percentages */
+        /* We use if statements to ensure that the unevenness
+        stays within 0.0 and 1.0 to ensure valid percentages. */
 
         if (normalizedUnevenness > 1.0) {
             normalizedUnevenness = 1.0;
@@ -165,7 +171,7 @@ public class DetectSteganography {
 
     /**
      * Runs the full steganography detection process on an image by counting low
-     * bits, computing the unevenness score, coverting that score to a
+     * bits, computing the unevenness score, converting that score to a
      * suspicion percentage, and printing the result.
      * 
      * @param source the image to analyze
